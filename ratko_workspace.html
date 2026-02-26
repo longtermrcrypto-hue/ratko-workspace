@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ratko — Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD4;
+    --text: #1A1814;
+    --text-muted: #8C8880;
+    --accent-k: #2563EB;   /* Klijenti - plava */
+    --accent-b: #7C3AED;   /* Betel - ljubičasta */
+    --accent-s: #059669;   /* Skupština - zelena */
+    --accent-t: #0EA5E9;   /* Twitter - sky */
+    --accent-z: #DC2626;   /* Zdravlje - crvena */
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .sidebar-logo span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 8px 10px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-weight: 400;
+    color: var(--text);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-item:hover { background: var(--surface2); }
+
+  .nav-item.active {
+    background: var(--surface2);
+    font-weight: 500;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .nav-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1px 7px;
+  }
+
+  .nav-item.active .nav-count {
+    background: var(--border);
+  }
+
+  .sidebar-bottom {
+    padding: 12px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: white;
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: none;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  /* ── CONTENT ── */
+  .content { padding: 28px; flex: 1; }
+
+  /* ── DASHBOARD ── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .stat-card-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-card-value { font-size: 28px; font-family: 'DM Serif Display', serif; }
+  .stat-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── PROJEKT HEADER ── */
+  .projekt-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .projekt-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .projekt-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+  }
+
+  .projekt-header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── KANBAN / TASK COLUMNS ── */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .kanban-col {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .kanban-col-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .kanban-col-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--border);
+    border-radius: 10px;
+    padding: 1px 7px;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+
+  .task-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+  }
+
+  .task-card:last-child { margin-bottom: 0; }
+
+  .task-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .task-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .task-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  .task-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.5;
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+  }
+
+  .add-task-btn {
+    width: 100%;
+    padding: 8px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 8px;
+  }
+
+  .add-task-btn:hover {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--text-muted);
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(8px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--text-muted);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  /* ── AI PANEL ── */
+  .ai-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .ai-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .ai-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .ai-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ai-input-row input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+
+  .ai-input-row input:focus { border-color: #6366f1; }
+
+  .ai-response {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .ai-response.visible { display: block; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface2);
+    padding: 4px;
+    border-radius: 10px;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    padding: 7px 16px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* ── CALENDAR ── */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 6px 0;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .cal-day:hover { background: var(--surface2); }
+  .cal-day.today { background: var(--text); color: white; font-weight: 600; }
+  .cal-day.other-month { color: var(--border); }
+  .cal-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent-s);
+  }
+
+  /* ── ZDRAVLJE ── */
+  .health-person {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .health-person-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .health-person-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .health-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .nalaz-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nalaz-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .nalaz-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .nalaz-info { flex: 1; }
+  .nalaz-title { font-size: 13px; font-weight: 500; }
+  .nalaz-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state-icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* ── PAGE VISIBILITY ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .kanban { grid-template-columns: 1fr; }
+  }
+
+  /* ── STATUS COLORS ── */
+  .status-todo   { background: #F3F4F6; color: #6B7280; }
+  .status-doing  { background: #FEF3C7; color: #D97706; }
+  .status-done   { background: #D1FAE5; color: #059669; }
+  .status-urgent { background: #FEE2E2; color: #DC2626; }
+
+  /* ── TWITTER ── */
+  .twitter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+
+  .twitter-card:hover { box-shadow: var(--shadow); }
+
+  .twitter-card-text {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .twitter-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .char-count {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .char-count.warn { color: #D97706; }
+  .char-count.over { color: #DC2626; }
+
+  /* notifications */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Ratko</h1>
+      <span>Osobni workspace</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Pregled</div>
+      <button class="nav-item active" onclick="showPage('dashboard', this)">
+        <span style="font-size:15px">⊞</span> Nadzorna ploča
+      </button>
+      <button class="nav-item" onclick="showPage('kalendar', this)">
+        <span style="font-size:15px">📅</span> Kalendar
+        <span class="nav-count" id="cnt-kalendar">0</span>
+      </button>
+
+      <div class="nav-label" style="margin-top:8px">Projekti</div>
+
+      <button class="nav-item" onclick="showPage('klijenti', this)">
+        <span class="nav-dot" style="background:var(--accent-k)"></span>
+        Klijenti
+        <span class="nav-count" id="cnt-klijenti">0</span>
+      </button>
+
+      <button class="nav-item" onclick="showPage('betel', this)">
+        <span class="nav-dot" style="background:var(--accent-b)"></span>
+        Betel
+        <span class="nav-count" id="cnt-betel">0</span>
+      </button>
+
+      <button class="nav-item" onclick="showPage('skupstina', this)">
+        <span class="nav-dot" style="background:var(--accent-s)"></span>
+        Skupština
+        <span class="nav-count" id="cnt-skupstina">0</span>
+      </button>
+
+      <button class="nav-item" onclick="showPage('twitter', this)">
+        <span class="nav-dot" style="background:var(--accent-t)"></span>
+        Twitter / X
+        <span class="nav-count" id="cnt-twitter">0</span>
+      </button>
+
+      <button class="nav-item" onclick="showPage('zdravlje', this)">
+        <span class="nav-dot" style="background:var(--accent-z)"></span>
+        Zdravlje
+        <span class="nav-count" id="cnt-zdravlje">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="exportData()" style="width:100%">
+        <span style="font-size:14px">💾</span> Izvoz podataka
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">
+        <span>⊞</span> Nadzorna ploča
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="openAI()">🤖 AI savjet</button>
+        <button class="btn btn-primary" id="add-btn" onclick="openAddModal()">+ Dodaj</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ═══════════════════════════════ -->
+      <!-- DASHBOARD                       -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-dashboard" class="page active">
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Aktivni klijenti</div>
+            <div class="stat-card-value" id="stat-klijenti">0</div>
+            <div class="stat-card-sub">projekata u tijeku</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Betel prijevodi</div>
+            <div class="stat-card-value" id="stat-betel">0</div>
+            <div class="stat-card-sub">dokumenata</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Skupštinski govori</div>
+            <div class="stat-card-value" id="stat-skupstina">0</div>
+            <div class="stat-card-sub">pripremljenih</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Twitter ideje</div>
+            <div class="stat-card-value" id="stat-twitter">0</div>
+            <div class="stat-card-sub">u redu čekanja</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Medicinski nalazi</div>
+            <div class="stat-card-value" id="stat-zdravlje">0</div>
+            <div class="stat-card-sub">pohranjenih</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <h3 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:12px">Nedavni zadaci</h3>
+            <div id="recent-tasks">
+              <div class="empty-state">
+                <div class="empty-state-icon">✨</div>
+                <p>Dodaj prvi zadatak!</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:12px">Nadolazeći rokovi</h3>
+            <div id="upcoming-deadlines">
+              <div class="empty-state">
+                <div class="empty-state-icon">📅</div>
+                <p>Nema nadolazećih rokova</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- KLIJENTI                        -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-klijenti" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#EFF6FF">💼</div>
+          <div>
+            <h2>Klijenti</h2>
+            <p>Projekti, dokumenti i fakture</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'k-kanban')">Kanban</button>
+          <button class="tab-btn" onclick="switchTab(this,'k-fakture')">Fakture</button>
+        </div>
+
+        <div id="k-kanban">
+          <div class="kanban" id="kanban-klijenti">
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">Novi</span>
+                <span class="kanban-col-count" id="col-count-klijenti-novi">0</span>
+              </div>
+              <div id="col-klijenti-novi"></div>
+              <button class="add-task-btn" onclick="openAddModal('klijenti','Novi')">+ Dodaj klijenta</button>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">U tijeku</span>
+                <span class="kanban-col-count" id="col-count-klijenti-tijeku">0</span>
+              </div>
+              <div id="col-klijenti-tijeku"></div>
+              <button class="add-task-btn" onclick="openAddModal('klijenti','U tijeku')">+ Dodaj</button>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">Isporučeno</span>
+                <span class="kanban-col-count" id="col-count-klijenti-isporuceno">0</span>
+              </div>
+              <div id="col-klijenti-isporuceno"></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">Plaćeno ✓</span>
+                <span class="kanban-col-count" id="col-count-klijenti-placeno">0</span>
+              </div>
+              <div id="col-klijenti-placeno"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="k-fakture" style="display:none">
+          <div id="fakture-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">🧾</div>
+              <p>Nema faktura</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- BETEL                           -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-betel" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#F5F3FF">📖</div>
+          <div>
+            <h2>Betel</h2>
+            <p>Prijevodi dokumenata za podružnicu</p>
+          </div>
+        </div>
+
+        <div class="kanban" id="kanban-betel">
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span class="kanban-col-title">Zadano</span>
+              <span class="kanban-col-count" id="col-count-betel-zadano">0</span>
+            </div>
+            <div id="col-betel-zadano"></div>
+            <button class="add-task-btn" onclick="openAddModal('betel','Zadano')">+ Novi prijevod</button>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span class="kanban-col-title">U prijevodu</span>
+              <span class="kanban-col-count" id="col-count-betel-prijevod">0</span>
+            </div>
+            <div id="col-betel-prijevod"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span class="kanban-col-title">Lektura</span>
+              <span class="kanban-col-count" id="col-count-betel-lektura">0</span>
+            </div>
+            <div id="col-betel-lektura"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span class="kanban-col-title">Predano ✓</span>
+              <span class="kanban-col-count" id="col-count-betel-predano">0</span>
+            </div>
+            <div id="col-betel-predano"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- SKUPŠTINA                       -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-skupstina" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#ECFDF5">🎤</div>
+          <div>
+            <h2>Skupština</h2>
+            <p>Govori i rasporedi za tjedne sastanke</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'s-govori')">Govori</button>
+          <button class="tab-btn" onclick="switchTab(this,'s-raspored')">Raspored</button>
+          <button class="tab-btn" onclick="switchTab(this,'s-sudionici')">Sudionici</button>
+        </div>
+
+        <div id="s-govori">
+          <div class="kanban" id="kanban-skupstina">
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">U pripremi</span>
+                <span class="kanban-col-count" id="col-count-skupstina-priprema">0</span>
+              </div>
+              <div id="col-skupstina-priprema"></div>
+              <button class="add-task-btn" onclick="openAddModal('skupstina','U pripremi')">+ Novi govor</button>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">Spreman</span>
+                <span class="kanban-col-count" id="col-count-skupstina-spreman">0</span>
+              </div>
+              <div id="col-skupstina-spreman"></div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title">Održano ✓</span>
+                <span class="kanban-col-count" id="col-count-skupstina-odrzano">0</span>
+              </div>
+              <div id="col-skupstina-odrzano"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="s-raspored" style="display:none">
+          <div class="ai-panel">
+            <div class="ai-panel-header">
+              <div class="ai-icon">📋</div>
+              Tjedni raspored sastanka
+            </div>
+            <div id="raspored-list">
+              <div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <p>Dodaj tjedni raspored</p>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:12px" onclick="openAddModal('raspored','')">+ Novi raspored</button>
+          </div>
+        </div>
+
+        <div id="s-sudionici" style="display:none">
+          <div id="sudionici-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">👥</div>
+              <p>Dodaj sudionike programa</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px" onclick="openAddModal('sudionik','')">+ Dodaj sudionika</button>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- TWITTER / X                     -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-twitter" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#F0F9FF">𝕏</div>
+          <div>
+            <h2>Twitter / X</h2>
+            <p>Ideje, raspored i automatizacija objava</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'t-ideje')">Ideje</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-raspored')">Raspored</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-objavljeno')">Objavljeno</button>
+        </div>
+
+        <div id="t-ideje">
+          <div style="margin-bottom:12px">
+            <button class="btn btn-primary" onclick="openAddModal('twitter','ideja')">+ Nova ideja</button>
+          </div>
+          <div id="twitter-ideje-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">💡</div>
+              <p>Nema ideja za objave</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="t-raspored" style="display:none">
+          <div id="twitter-raspored-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">📅</div>
+              <p>Raspored je prazan</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="t-objavljeno" style="display:none">
+          <div id="twitter-objavljeno-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">✅</div>
+              <p>Nema objavljenih tweetova</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- ZDRAVLJE                        -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-zdravlje" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#FEF2F2">🏥</div>
+          <div>
+            <h2>Zdravlje</h2>
+            <p>Medicinski nalazi i AI savjeti</p>
+          </div>
+        </div>
+
+        <div class="ai-panel" style="margin-bottom:20px">
+          <div class="ai-panel-header">
+            <div class="ai-icon">🤖</div>
+            AI Medicinski savjetnik
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
+            Unesi nalaz ili simptome i dobij AI savjet. (Napomena: nije zamjena za liječnika!)
+          </p>
+          <div class="ai-input-row">
+            <input type="text" id="ai-zdravlje-input" placeholder="npr. Hemoglobin 110, umor, vrtoglavica...">
+            <button class="btn btn-primary" onclick="aiZdravljeSavjet()">Pitaj AI</button>
+          </div>
+          <div class="ai-response" id="ai-zdravlje-response"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+          <div class="health-person">
+            <div class="health-person-header">
+              <div class="health-person-name">
+                <div class="health-avatar" style="background:#2563EB">R</div>
+                Ratko — Nalazi
+              </div>
+              <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="openAddModal('zdravlje-ratko','')">+ Dodaj</button>
+            </div>
+            <div id="ratko-nalazi">
+              <div class="empty-state" style="padding:20px">
+                <div class="empty-state-icon" style="font-size:22px">📄</div>
+                <p>Nema nalaza</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="health-person">
+            <div class="health-person-header">
+              <div class="health-person-name">
+                <div class="health-avatar" style="background:#DC2626">S</div>
+                Sanija — Nalazi
+              </div>
+              <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px" onclick="openAddModal('zdravlje-sanija','')">+ Dodaj</button>
+            </div>
+            <div id="sanija-nalazi">
+              <div class="empty-state" style="padding:20px">
+                <div class="empty-state-icon" style="font-size:22px">📄</div>
+                <p>Nema nalaza</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <h3 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:12px">📅 Nadolazeći termini</h3>
+          <div id="zdravlje-termini">
+            <div class="empty-state">
+              <div class="empty-state-icon">🗓️</div>
+              <p>Nema zakazanih termina</p>
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="margin-top:12px" onclick="openAddModal('termin','')">+ Zakaži termin</button>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════ -->
+      <!-- KALENDAR                        -->
+      <!-- ═══════════════════════════════ -->
+      <div id="page-kalendar" class="page">
+        <div class="projekt-header">
+          <div class="projekt-icon" style="background:#F0FDF4">📅</div>
+          <div>
+            <h2>Kalendar</h2>
+            <p>Svi rokovi i termini na jednom mjestu</p>
+          </div>
+        </div>
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <button class="btn btn-ghost" onclick="changeMonth(-1)">← Prethodni</button>
+            <div id="cal-month-label" style="font-family:'DM Serif Display',serif;font-size:18px"></div>
+            <button class="btn btn-ghost" onclick="changeMonth(1)">Sljedeći →</button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+
+        <div style="margin-top:20px">
+          <h3 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:12px">Događaji ovog tjedna</h3>
+          <div id="week-events">
+            <div class="empty-state">
+              <div class="empty-state-icon">📆</div>
+              <p>Nema događaja ovaj tjedan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════ -->
+<!-- MODALI                                 -->
+<!-- ══════════════════════════════════════ -->
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="add-modal-overlay" onclick="closeModalOutside(event,'add-modal-overlay')">
+  <div class="modal" id="add-modal">
+    <h3 id="modal-title">Dodaj novo</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal-overlay')">Odustani</button>
+      <button class="btn btn-primary" onclick="saveModalItem()">Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- TASK DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal-overlay" onclick="closeModalOutside(event,'detail-modal-overlay')">
+  <div class="modal" id="detail-modal">
+    <div id="detail-modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="deleteCurrentItem()" style="margin-right:auto;color:var(--accent-z)">🗑 Obriši</button>
+      <button class="btn btn-ghost" onclick="closeModal('detail-modal-overlay')">Zatvori</button>
+      <button class="btn btn-primary" onclick="moveTaskForward()">Naprijed →</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI MODAL -->
+<div class="modal-overlay" id="ai-modal-overlay" onclick="closeModalOutside(event,'ai-modal-overlay')">
+  <div class="modal">
+    <h3>🤖 AI Savjetnik</h3>
+    <div class="form-group">
+      <label>Što te zanima?</label>
+      <textarea id="ai-global-input" placeholder="Postavi bilo koje pitanje o tvojim projektima, zdravlju, prijevodima..." rows="4"></textarea>
+    </div>
+    <div class="ai-response" id="ai-global-response" style="display:none"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('ai-modal-overlay')">Zatvori</button>
+      <button class="btn btn-primary" onclick="sendGlobalAI()">Pitaj AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════
+let db = {
+  klijenti: [],
+  betel: [],
+  skupstina: [],
+  twitter: [],
+  zdravlje_ratko: [],
+  zdravlje_sanija: [],
+  termini: [],
+  raspored: [],
+  sudionici: [],
+  fakture: []
+};
+
+let currentPage = 'dashboard';
+let currentModal = null;
+let currentModalType = '';
+let currentModalCol = '';
+let detailItem = null;
+
+// Load from localStorage
+function loadDB() {
+  const saved = localStorage.getItem('ratko-workspace');
+  if (saved) {
+    try { db = { ...db, ...JSON.parse(saved) }; } catch(e) {}
+  }
+}
+
+function saveDB() {
+  localStorage.setItem('ratko-workspace', JSON.stringify(db));
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  currentPage = page;
+
+  const titles = {
+    dashboard: '⊞ Nadzorna ploča',
+    klijenti: '💼 Klijenti',
+    betel: '📖 Betel',
+    skupstina: '🎤 Skupština',
+    twitter: '𝕏 Twitter / X',
+    zdravlje: '🏥 Zdravlje',
+    kalendar: '📅 Kalendar'
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+
+  if (page === 'kalendar') renderCalendar();
+  renderAll();
+}
+
+function switchTab(btn, targetId) {
+  const parent = btn.closest('.page') || document.getElementById('page-' + currentPage);
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // hide all siblings
+  const allDivs = parent.querySelectorAll(':scope > div[id]');
+  allDivs.forEach(d => {
+    if (d.id !== 'kanban-' + currentPage) d.style.display = 'none';
+  });
+  const target = document.getElementById(targetId);
+  if (target) target.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderAll() {
+  renderKanban('klijenti', ['Novi','U tijeku','Isporučeno','Plaćeno'], ['novi','tijeku','isporuceno','placeno']);
+  renderKanban('betel', ['Zadano','U prijevodu','Lektura','Predano'], ['zadano','prijevod','lektura','predano']);
+  renderKanban('skupstina', ['U pripremi','Spreman','Održano'], ['priprema','spreman','odrzano']);
+  renderTwitter();
+  renderZdravlje();
+  renderDashboard();
+  updateCounts();
+}
+
+function renderKanban(projekt, colNames, colIds) {
+  const items = db[projekt] || [];
+  colIds.forEach((colId, i) => {
+    const colEl = document.getElementById('col-' + projekt + '-' + colId);
+    const countEl = document.getElementById('col-count-' + projekt + '-' + colId);
+    if (!colEl) return;
+
+    const colItems = items.filter(it => it.col === colNames[i]);
+    if (countEl) countEl.textContent = colItems.length;
+
+    if (colItems.length === 0) {
+      colEl.innerHTML = '';
+      return;
+    }
+
+    colEl.innerHTML = colItems.map(it => `
+      <div class="task-card" onclick="showDetail('${projekt}','${it.id}')">
+        <div class="task-card-title">${escHtml(it.title)}</div>
+        <div class="task-card-meta">
+          <span class="tag status-doing">${escHtml(it.col)}</span>
+          ${it.date ? `<span class="task-date">📅 ${it.date}</span>` : ''}
+        </div>
+        ${it.note ? `<div class="task-note">${escHtml(it.note)}</div>` : ''}
+      </div>
+    `).join('');
+  });
+}
+
+function renderTwitter() {
+  const items = db.twitter || [];
+  const ideje = items.filter(it => it.status === 'ideja');
+  const raspored = items.filter(it => it.status === 'zakazano');
+  const objavljeno = items.filter(it => it.status === 'objavljeno');
+
+  renderTwitterList('twitter-ideje-list', ideje, '💡', 'Nema ideja za objave');
+  renderTwitterList('twitter-raspored-list', raspored, '📅', 'Raspored je prazan');
+  renderTwitterList('twitter-objavljeno-list', objavljeno, '✅', 'Nema objavljenih tweetova');
+}
+
+function renderTwitterList(elId, items, icon, emptyText) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (items.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${icon}</div><p>${emptyText}</p></div>`;
+    return;
+  }
+  el.innerHTML = items.map(it => {
+    const len = (it.title || '').length;
+    const cls = len > 280 ? 'over' : len > 240 ? 'warn' : '';
+    return `
+      <div class="twitter-card" onclick="showDetail('twitter','${it.id}')">
+        <div class="twitter-card-text">${escHtml(it.title)}</div>
+        <div class="twitter-card-footer">
+          <div style="display:flex;gap:6px">
+            ${it.hashtags ? `<span class="tag" style="background:#E0F2FE;color:#0369A1">${escHtml(it.hashtags)}</span>` : ''}
+            ${it.kategorija ? `<span class="tag status-doing">${escHtml(it.kategorija)}</span>` : ''}
+          </div>
+          <span class="char-count ${cls}">${len}/280</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderZdravlje() {
+  renderNalazi('ratko-nalazi', db.zdravlje_ratko || []);
+  renderNalazi('sanija-nalazi', db.zdravlje_sanija || []);
+  renderTermini();
+}
+
+function renderNalazi(elId, nalazi) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (nalazi.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-state-icon" style="font-size:22px">📄</div><p>Nema nalaza</p></div>`;
+    return;
+  }
+  el.innerHTML = nalazi.map(n => `
+    <div class="nalaz-item" onclick="showDetailZdravlje('${elId}','${n.id}')">
+      <div class="nalaz-icon" style="background:#FEF2F2">🔬</div>
+      <div class="nalaz-info">
+        <div class="nalaz-title">${escHtml(n.title)}</div>
+        <div class="nalaz-meta">${n.date || ''} ${n.ustanova ? '• ' + n.ustanova : ''}</div>
+        ${n.note ? `<div class="nalaz-meta" style="margin-top:3px">${escHtml(n.note.substring(0, 80))}${n.note.length > 80 ? '...' : ''}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTermini() {
+  const el = document.getElementById('zdravlje-termini');
+  if (!el) return;
+  const termini = db.termini || [];
+  if (termini.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🗓️</div><p>Nema zakazanih termina</p></div>`;
+    return;
+  }
+  el.innerHTML = termini.map(t => `
+    <div class="task-card" style="display:flex;align-items:center;gap:12px;cursor:default">
+      <div style="font-size:20px">🗓️</div>
+      <div>
+        <div style="font-weight:500;font-size:13px">${escHtml(t.title)}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${t.date || ''} ${t.osoba ? '• ' + t.osoba : ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDashboard() {
+  document.getElementById('stat-klijenti').textContent = (db.klijenti || []).filter(i => i.col !== 'Plaćeno').length;
+  document.getElementById('stat-betel').textContent = (db.betel || []).length;
+  document.getElementById('stat-skupstina').textContent = (db.skupstina || []).filter(i => i.col !== 'Održano').length;
+  document.getElementById('stat-twitter').textContent = (db.twitter || []).filter(i => i.status === 'ideja').length;
+  document.getElementById('stat-zdravlje').textContent = ((db.zdravlje_ratko || []).length + (db.zdravlje_sanija || []).length);
+
+  // Recent tasks
+  const allTasks = [
+    ...(db.klijenti || []).map(i => ({...i, projekt: 'Klijenti'})),
+    ...(db.betel || []).map(i => ({...i, projekt: 'Betel'})),
+    ...(db.skupstina || []).map(i => ({...i, projekt: 'Skupština'})),
+  ].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 5);
+
+  const recentEl = document.getElementById('recent-tasks');
+  if (recentEl) {
+    if (allTasks.length === 0) {
+      recentEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✨</div><p>Dodaj prvi zadatak!</p></div>`;
+    } else {
+      recentEl.innerHTML = allTasks.map(t => `
+        <div class="task-card" style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">${t.projekt}</div>
+          <div style="font-size:13px;font-weight:500">${escHtml(t.title)}</div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+function updateCounts() {
+  document.getElementById('cnt-klijenti').textContent = (db.klijenti || []).length;
+  document.getElementById('cnt-betel').textContent = (db.betel || []).length;
+  document.getElementById('cnt-skupstina').textContent = (db.skupstina || []).length;
+  document.getElementById('cnt-twitter').textContent = (db.twitter || []).length;
+  document.getElementById('cnt-zdravlje').textContent = ((db.zdravlje_ratko || []).length + (db.zdravlje_sanija || []).length);
+}
+
+// ═══════════════════════════════════════════
+// MODAL - ADD
+// ═══════════════════════════════════════════
+const MODAL_FORMS = {
+  klijenti: `
+    <div class="form-group"><label>Ime klijenta</label><input id="f-title" placeholder="npr. Marko Horvat"></div>
+    <div class="form-group"><label>Vrsta projekta</label><input id="f-type" placeholder="npr. Word dokument, Excel..."></div>
+    <div class="form-group"><label>Rok isporuke</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Cijena / dogovor</label><input id="f-price" placeholder="npr. 50€"></div>
+    <div class="form-group"><label>Bilješka</label><textarea id="f-note" placeholder="Dodatne informacije..."></textarea></div>
+  `,
+  betel: `
+    <div class="form-group"><label>Naziv dokumenta</label><input id="f-title" placeholder="npr. Our Christian Life and Ministry"></div>
+    <div class="form-group"><label>Izvorni jezik</label><input id="f-type" placeholder="npr. engleski"></div>
+    <div class="form-group"><label>Rok predaje</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Napomena</label><textarea id="f-note" placeholder="Posebne upute..."></textarea></div>
+  `,
+  skupstina: `
+    <div class="form-group"><label>Tema govora</label><input id="f-title" placeholder="npr. Što nas čini sretnima?"></div>
+    <div class="form-group"><label>Vrsta</label>
+      <select id="f-type"><option>Javni govor</option><option>Školski govor</option><option>Proučavanje straže</option><option>Ostalo</option></select>
+    </div>
+    <div class="form-group"><label>Datum</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Biblijski tekstovi</label><input id="f-note" placeholder="npr. Ps 1:1-3; Iv 17:3"></div>
+  `,
+  twitter: `
+    <div class="form-group"><label>Tekst objave</label><textarea id="f-title" placeholder="Napiši tweet..." rows="4" oninput="updateCharCount(this)"></textarea><div id="char-count-display" style="text-align:right;font-size:12px;color:var(--text-muted);margin-top:4px">0/280</div></div>
+    <div class="form-group"><label>Kategorija</label>
+      <select id="f-type"><option>vjera</option><option>posao</option><option>zdravlje</option><option>motivacija</option><option>ostalo</option></select>
+    </div>
+    <div class="form-group"><label>Hashtags</label><input id="f-hashtags" placeholder="npr. #vjera #život"></div>
+    <div class="form-group"><label>Planirani datum objave</label><input id="f-date" type="date"></div>
+  `,
+  'zdravlje-ratko': `
+    <div class="form-group"><label>Vrsta pretrage</label><input id="f-title" placeholder="npr. Krvna slika, RTG..."></div>
+    <div class="form-group"><label>Datum nalaza</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Ustanova / doktor</label><input id="f-ustanova" placeholder="npr. Dom zdravlja, KBC..."></div>
+    <div class="form-group"><label>Rezultati / bilješka</label><textarea id="f-note" placeholder="Unesi rezultate ili opis..."></textarea></div>
+    <div class="form-group"><label>Sljedeći pregled</label><input id="f-type" placeholder="npr. za 6 mjeseci"></div>
+  `,
+  'zdravlje-sanija': `
+    <div class="form-group"><label>Vrsta pretrage</label><input id="f-title" placeholder="npr. Krvna slika, RTG..."></div>
+    <div class="form-group"><label>Datum nalaza</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Ustanova / doktor</label><input id="f-ustanova" placeholder="npr. Dom zdravlja, KBC..."></div>
+    <div class="form-group"><label>Rezultati / bilješka</label><textarea id="f-note" placeholder="Unesi rezultate ili opis..."></textarea></div>
+    <div class="form-group"><label>Sljedeći pregled</label><input id="f-type" placeholder="npr. za 6 mjeseci"></div>
+  `,
+  termin: `
+    <div class="form-group"><label>Opis termina</label><input id="f-title" placeholder="npr. Kardiolog — redovni pregled"></div>
+    <div class="form-group"><label>Tko</label>
+      <select id="f-osoba"><option>Ratko</option><option>Sanija</option><option>Oboje</option></select>
+    </div>
+    <div class="form-group"><label>Datum i vrijeme</label><input id="f-date" type="datetime-local"></div>
+    <div class="form-group"><label>Ustanova / doktor</label><input id="f-note" placeholder="npr. Poliklinika Sunce"></div>
+  `,
+  raspored: `
+    <div class="form-group"><label>Datum sastanka</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Predsjedavatelj</label><input id="f-title" placeholder="Ime i prezime"></div>
+    <div class="form-group"><label>Bilješka / napomena</label><textarea id="f-note" placeholder="Posebne napomene..."></textarea></div>
+  `,
+  sudionik: `
+    <div class="form-group"><label>Ime i prezime</label><input id="f-title" placeholder="npr. Ivan Horvat"></div>
+    <div class="form-group"><label>Dodijeljeni dio</label><input id="f-type" placeholder="npr. Istraživač, Komentator..."></div>
+    <div class="form-group"><label>Datum</label><input id="f-date" type="date"></div>
+    <div class="form-group"><label>Napomena</label><input id="f-note" placeholder="Dodatna napomena..."></div>
+  `
+};
+
+const MODAL_TITLES = {
+  klijenti: '👤 Novi klijent',
+  betel: '📖 Novi prijevod',
+  skupstina: '🎤 Novi govor',
+  twitter: '𝕏 Nova ideja za objavu',
+  'zdravlje-ratko': '🏥 Nalaz — Ratko',
+  'zdravlje-sanija': '🏥 Nalaz — Sanija',
+  termin: '🗓️ Zakaži termin',
+  raspored: '📋 Tjedni raspored',
+  sudionik: '👥 Novi sudionik'
+};
+
+function openAddModal(type, col) {
+  type = type || currentPage;
+  currentModalType = type;
+  currentModalCol = col || '';
+
+  document.getElementById('modal-title').textContent = MODAL_TITLES[type] || 'Dodaj novo';
+  document.getElementById('modal-body').innerHTML = MODAL_FORMS[type] || '<p>Forma nije dostupna.</p>';
+  document.getElementById('add-modal-overlay').classList.add('open');
+}
+
+function openAI() {
+  document.getElementById('ai-modal-overlay').classList.add('open');
+}
+
+function closeModal(overlayId) {
+  document.getElementById(overlayId).classList.remove('open');
+}
+
+function closeModalOutside(e, overlayId) {
+  if (e.target.id === overlayId) closeModal(overlayId);
+}
+
+function updateCharCount(el) {
+  const count = el.value.length;
+  const display = document.getElementById('char-count-display');
+  if (!display) return;
+  display.textContent = count + '/280';
+  display.style.color = count > 280 ? 'var(--accent-z)' : count > 240 ? '#D97706' : 'var(--text-muted)';
+}
+
+// ═══════════════════════════════════════════
+// SAVE
+// ═══════════════════════════════════════════
+function saveModalItem() {
+  const type = currentModalType;
+  const id = 'id_' + Date.now();
+  const created = Date.now();
+
+  const getVal = (sel) => {
+    const el = document.getElementById(sel);
+    return el ? el.value.trim() : '';
+  };
+
+  const title = getVal('f-title');
+  if (!title) { toast('⚠️ Unesi naziv!'); return; }
+
+  const date = getVal('f-date');
+  const note = getVal('f-note');
+  const type2 = getVal('f-type');
+
+  if (type === 'klijenti') {
+    db.klijenti.push({ id, title, date, note, type: type2, price: getVal('f-price'), col: currentModalCol || 'Novi', created });
+  } else if (type === 'betel') {
+    db.betel.push({ id, title, date, note, type: type2, col: currentModalCol || 'Zadano', created });
+  } else if (type === 'skupstina') {
+    db.skupstina.push({ id, title, date, note, type: type2, col: currentModalCol || 'U pripremi', created });
+  } else if (type === 'twitter') {
+    db.twitter.push({ id, title, date, note, type: type2, hashtags: getVal('f-hashtags'), status: 'ideja', created });
+  } else if (type === 'zdravlje-ratko') {
+    db.zdravlje_ratko.push({ id, title, date, note, ustanova: getVal('f-ustanova'), type: type2, created });
+  } else if (type === 'zdravlje-sanija') {
+    db.zdravlje_sanija.push({ id, title, date, note, ustanova: getVal('f-ustanova'), type: type2, created });
+  } else if (type === 'termin') {
+    db.termini.push({ id, title, date, note, osoba: getVal('f-osoba'), created });
+  } else if (type === 'raspored') {
+    db.raspored.push({ id, title, date, note, created });
+  } else if (type === 'sudionik') {
+    db.sudionici.push({ id, title, date, note, type: type2, created });
+  }
+
+  saveDB();
+  closeModal('add-modal-overlay');
+  renderAll();
+  toast('✅ Uspješno dodano!');
+}
+
+// ═══════════════════════════════════════════
+// DETAIL VIEW
+// ═══════════════════════════════════════════
+function showDetail(projekt, id) {
+  const item = (db[projekt] || []).find(i => i.id === id);
+  if (!item) return;
+  detailItem = { projekt, id };
+
+  const colMap = {
+    klijenti: ['Novi','U tijeku','Isporučeno','Plaćeno'],
+    betel: ['Zadano','U prijevodu','Lektura','Predano'],
+    skupstina: ['U pripremi','Spreman','Održano'],
+    twitter: ['ideja','zakazano','objavljeno']
+  };
+  const cols = colMap[projekt] || [];
+  const currentCol = item.col || item.status || '';
+  const currentIdx = cols.indexOf(currentCol);
+  const canMove = currentIdx < cols.length - 1;
+
+  document.getElementById('detail-modal-body').innerHTML = `
+    <div style="margin-bottom:6px;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em">${projekt.charAt(0).toUpperCase() + projekt.slice(1)}</div>
+    <h3 style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:16px">${escHtml(item.title)}</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      ${item.date ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Datum</div><div style="font-size:13px">📅 ${item.date}</div></div>` : ''}
+      ${item.type ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Vrsta</div><div style="font-size:13px">${escHtml(item.type)}</div></div>` : ''}
+      ${item.price ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Cijena</div><div style="font-size:13px">💰 ${escHtml(item.price)}</div></div>` : ''}
+      ${item.ustanova ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Ustanova</div><div style="font-size:13px">🏥 ${escHtml(item.ustanova)}</div></div>` : ''}
+      ${item.hashtags ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Hashtags</div><div style="font-size:13px">${escHtml(item.hashtags)}</div></div>` : ''}
+      ${currentCol ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Status</div><div><span class="tag status-doing">${escHtml(currentCol)}</span></div></div>` : ''}
+    </div>
+    ${item.note ? `<div style="background:var(--surface2);border-radius:8px;padding:12px;font-size:13px;line-height:1.6"><div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">Bilješka</div>${escHtml(item.note)}</div>` : ''}
+  `;
+
+  const moveBtn = document.querySelector('#detail-modal .btn-primary');
+  if (moveBtn) {
+    if (canMove) {
+      moveBtn.textContent = `Naprijed: ${cols[currentIdx + 1]} →`;
+      moveBtn.style.display = '';
+    } else {
+      moveBtn.style.display = 'none';
+    }
+  }
+
+  document.getElementById('detail-modal-overlay').classList.add('open');
+}
+
+function showDetailZdravlje(elId, id) {
+  const isRatko = elId === 'ratko-nalazi';
+  const projekt = isRatko ? 'zdravlje_ratko' : 'zdravlje_sanija';
+  detailItem = { projekt, id };
+  const item = (db[projekt] || []).find(i => i.id === id);
+  if (!item) return;
+
+  document.getElementById('detail-modal-body').innerHTML = `
+    <div style="margin-bottom:6px;font-size:12px;color:var(--text-muted);text-transform:uppercase">Nalaz — ${isRatko ? 'Ratko' : 'Sanija'}</div>
+    <h3 style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:16px">${escHtml(item.title)}</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      ${item.date ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Datum</div><div style="font-size:13px">📅 ${item.date}</div></div>` : ''}
+      ${item.ustanova ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Ustanova</div><div style="font-size:13px">🏥 ${escHtml(item.ustanova)}</div></div>` : ''}
+      ${item.type ? `<div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">Sljedeći pregled</div><div style="font-size:13px">${escHtml(item.type)}</div></div>` : ''}
+    </div>
+    ${item.note ? `<div style="background:var(--surface2);border-radius:8px;padding:12px;font-size:13px;line-height:1.6"><div style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">Rezultati</div>${escHtml(item.note)}</div>` : ''}
+  `;
+
+  const moveBtn = document.querySelector('#detail-modal .btn-primary');
+  if (moveBtn) moveBtn.style.display = 'none';
+
+  document.getElementById('detail-modal-overlay').classList.add('open');
+}
+
+function moveTaskForward() {
+  if (!detailItem) return;
+  const { projekt, id } = detailItem;
+  const colMap = {
+    klijenti: ['Novi','U tijeku','Isporučeno','Plaćeno'],
+    betel: ['Zadano','U prijevodu','Lektura','Predano'],
+    skupstina: ['U pripremi','Spreman','Održano'],
+  };
+  const cols = colMap[projekt];
+  if (!cols) return;
+
+  const item = (db[projekt] || []).find(i => i.id === id);
+  if (!item) return;
+
+  const idx = cols.indexOf(item.col);
+  if (idx < cols.length - 1) {
+    item.col = cols[idx + 1];
+    saveDB();
+    closeModal('detail-modal-overlay');
+    renderAll();
+    toast(`→ Premješteno u: ${item.col}`);
+  }
+}
+
+function deleteCurrentItem() {
+  if (!detailItem) return;
+  const { projekt, id } = detailItem;
+  db[projekt] = (db[projekt] || []).filter(i => i.id !== id);
+  saveDB();
+  closeModal('detail-modal-overlay');
+  renderAll();
+  toast('🗑 Obrisano');
+}
+
+// ═══════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════
+let calDate = new Date();
+
+function renderCalendar() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+
+  const hrMonths = ['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
+  document.getElementById('cal-month-label').textContent = `${hrMonths[month]} ${year}`;
+
+  const grid = document.getElementById('calendar-grid');
+  const days = ['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
+
+  // Collect all dates with events
+  const eventDates = new Set();
+  const allItems = [...(db.klijenti||[]), ...(db.betel||[]), ...(db.skupstina||[]), ...(db.termini||[])];
+  allItems.forEach(i => { if (i.date) eventDates.add(i.date.substring(0,10)); });
+
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  const firstDay = new Date(year, month, 1);
+  let startDow = firstDay.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1; // Mon=0
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < startDow; i++) {
+    html += `<div class="cal-day other-month"></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+    const hasEvent = eventDates.has(dateStr);
+    html += `<div class="cal-day ${isToday ? 'today' : ''} ${hasEvent ? 'has-event' : ''}">${d}</div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function changeMonth(dir) {
+  calDate.setMonth(calDate.getMonth() + dir);
+  renderCalendar();
+}
+
+// ═══════════════════════════════════════════
+// AI
+// ═══════════════════════════════════════════
+function aiZdravljeSavjet() {
+  const input = document.getElementById('ai-zdravlje-input').value.trim();
+  if (!input) return;
+  const response = document.getElementById('ai-zdravlje-response');
+  response.style.display = 'block';
+  response.className = 'ai-response visible';
+  response.innerHTML = `<em style="color:var(--text-muted)">🤖 Napomena: Ovo nije zamjena za liječnika!</em><br><br>Za nalaz "<strong>${escHtml(input)}</strong>" preporučujem konzultaciju s liječnikom koji će uzeti u obzir cjelokupnu kliničku sliku. Unesi nalaz u AI chat (Claude/ChatGPT) za detaljniju analizu i popis pitanja za doktora.`;
+}
+
+function sendGlobalAI() {
+  const input = document.getElementById('ai-global-input').value.trim();
+  const response = document.getElementById('ai-global-response');
+  if (!input) return;
+  response.style.display = 'block';
+  response.className = 'ai-response visible';
+  response.textContent = '🤖 Za AI savjete, kopiraj podatke i pitaj Claude.ai ili ChatGPT. Ova aplikacija čuva tvoje podatke lokalno.';
+}
+
+// ═══════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════
+function exportData() {
+  const json = JSON.stringify(db, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ratko-workspace-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('💾 Podaci izvezeni!');
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+loadDB();
+renderAll();
+renderCalendar();
+</script>
+</body>
+</html>
